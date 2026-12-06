@@ -312,8 +312,13 @@ class SkillMdTests(unittest.TestCase):
 
 
 class TreeHygieneTests(unittest.TestCase):
+    # Folders that exist in a git clone but are not part of the shipped release set
+    # (the release export leaves them out).
+    NOT_SHIPPED = (".git", ".githooks", ".github")
+
     def files(self):
-        return [p for p in sorted(SKILL.rglob("*")) if p.is_file()]
+        return [p for p in sorted(SKILL.rglob("*"))
+                if p.is_file() and p.relative_to(SKILL).parts[0] not in self.NOT_SHIPPED]
 
     def test_no_bytecode_or_cache(self):
         for path in SKILL.rglob("*"):
