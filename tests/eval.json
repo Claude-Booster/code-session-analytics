@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "note": "Eval cases run by tests/test_cli.py with no model: the CLI runs on a synthetic tree and the snapshot is checked. Placeholders: {project}, {claude_dir}, {canary}, {home_token}.",
+  "cases": [
+    {
+      "id": "current-session-usage",
+      "prompt": "How many tokens and how much estimated cost has my current Claude Code session used?",
+      "tree": "basic",
+      "args": ["--scope", "current", "--project", "{project}"],
+      "exit": 0,
+      "expect": {
+        "scope": "current",
+        "keys": ["totals", "current_session", "labels", "notes"],
+        "non_null": ["current_session", "totals.estimated_cost_usd"],
+        "equals": {
+          "totals.sessions": 1,
+          "totals.input_tokens": 3000,
+          "current_session.session_id": "sB",
+          "labels.cost": "estimated",
+          "labels.tokens": "derived"
+        }
+      }
+    },
+    {
+      "id": "all-sessions-trend",
+      "prompt": "Show how my Claude Code usage trended per day across all sessions and projects.",
+      "tree": "basic",
+      "args": ["--scope", "all"],
+      "exit": 0,
+      "expect": {
+        "scope": "all",
+        "keys": ["series", "totals", "model_totals"],
+        "min_length": {"series": 3},
+        "equals": {"totals.sessions": 3, "totals.input_tokens": 10500, "totals.output_tokens": 2200},
+        "null": ["current_session"]
+      }
+    },
+    {
+      "id": "no-content-leak",
+      "prompt": "Confirm that none of my prompts, answers or file contents are stored in the analytics files.",
+      "tree": "canary",
+      "args": ["--scope", "all"],
+      "exit": 0,
+      "expect": {
+        "keys": ["totals", "unknown_record_types"],
+        "equals": {"totals.sessions": 2},
+        "absent_text": ["{canary}", "{home_token}"]
+      }
+    },
+    {
+      "id": "anomaly-spotting",
+      "prompt": "Which of my Claude Code sessions look unusual?",
+      "tree": "anomaly",
+      "args": ["--scope", "project", "--project", "{project}"],
+      "exit": 0,
+      "expect": {
+        "keys": ["anomalies"],
+        "equals": {"totals.sessions": 6},
+        "anomaly_kinds": ["cost", "cache"]
+      }
+    },
+    {
+      "id": "empty-state",
+      "prompt": "What did Claude Code cost me this week?",
+      "tree": "empty",
+      "args": ["--scope", "all"],
+      "exit": 0,
+      "expect": {
+        "keys": ["totals", "series", "notes"],
+        "equals": {"totals.sessions": 0, "series": []},
+        "null": ["current_session", "totals.cache_hit_ratio"]
+      }
+    }
+  ]
+}

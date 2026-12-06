@@ -1,0 +1,155 @@
+{
+  "title": "Code Session Analytics snapshot",
+  "description": "Subset of JSON Schema checked by cca_schema.py. Unknown keys are allowed and ignored.",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "scope", "filters", "source_provenance", "totals", "current_session", "series", "tool_counts", "vendor_reported", "unknown_record_types", "parse_errors", "anomalies", "labels", "notes"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "generated_at": {"type": "string"},
+    "scope": {"type": "string", "enum": ["current", "project", "all"]},
+    "filters": {
+      "type": "object",
+      "required": ["project", "session", "date_from", "date_to", "model"],
+      "properties": {
+        "project": {
+          "type": ["object", "null"],
+          "properties": {"id": {"type": ["string", "null"]}, "label": {"type": ["string", "null"]}}
+        },
+        "session": {"type": ["string", "null"]},
+        "date_from": {"type": ["string", "null"]},
+        "date_to": {"type": ["string", "null"]},
+        "model": {"type": ["string", "null"]}
+      }
+    },
+    "source_provenance": {
+      "type": "object",
+      "required": ["transcript", "status_line", "hooks", "otel", "transcript_adapter", "completeness"],
+      "properties": {
+        "transcript": {"type": "boolean"},
+        "status_line": {"type": "boolean"},
+        "hooks": {"type": "boolean"},
+        "otel": {"type": "boolean"},
+        "transcript_adapter": {"type": "string"},
+        "completeness": {"type": "string", "enum": ["complete", "partial"]}
+      }
+    },
+    "totals": {
+      "type": "object",
+      "required": ["sessions", "input_tokens", "output_tokens", "cache_read_tokens", "cache_creation_tokens", "cache_hit_ratio", "estimated_cost_usd", "estimated_cost_basis", "active_time_seconds", "lines_added", "lines_removed", "tool_calls", "tool_rejections", "subagent_runs", "errors", "compactions"],
+      "properties": {
+        "sessions": {"type": "integer", "minimum": 0},
+        "input_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"type": "integer", "minimum": 0},
+        "cache_read_tokens": {"type": "integer", "minimum": 0},
+        "cache_creation_tokens": {"type": "integer", "minimum": 0},
+        "cache_hit_ratio": {"type": ["number", "null"], "minimum": 0},
+        "estimated_cost_usd": {"type": ["number", "null"], "minimum": 0},
+        "estimated_cost_basis": {"type": "string"},
+        "active_time_seconds": {"type": ["number", "null"], "minimum": 0},
+        "lines_added": {"type": ["integer", "null"], "minimum": 0},
+        "lines_removed": {"type": ["integer", "null"], "minimum": 0},
+        "tool_calls": {"type": "integer", "minimum": 0},
+        "tool_rejections": {"type": ["integer", "null"], "minimum": 0},
+        "subagent_runs": {"type": "integer", "minimum": 0},
+        "errors": {"type": "integer", "minimum": 0},
+        "compactions": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "current_session": {
+      "type": ["object", "null"],
+      "required": ["session_id", "project_id", "project_label", "branch", "model", "started_at", "last_at", "input_tokens", "output_tokens", "cache_read_tokens", "cache_creation_tokens", "cache_hit_ratio", "estimated_cost_usd", "tool_calls", "errors", "subagent_runs", "context_used_pct", "context_window_size"],
+      "properties": {
+        "session_id": {"type": "string"},
+        "project_id": {"type": ["string", "null"]},
+        "project_label": {"type": ["string", "null"]},
+        "branch": {"type": ["string", "null"]},
+        "model": {"type": ["string", "null"]},
+        "started_at": {"type": ["string", "null"]},
+        "last_at": {"type": ["string", "null"]},
+        "input_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"type": "integer", "minimum": 0},
+        "cache_read_tokens": {"type": "integer", "minimum": 0},
+        "cache_creation_tokens": {"type": "integer", "minimum": 0},
+        "cache_hit_ratio": {"type": ["number", "null"], "minimum": 0},
+        "estimated_cost_usd": {"type": ["number", "null"], "minimum": 0},
+        "tool_calls": {"type": "integer", "minimum": 0},
+        "errors": {"type": "integer", "minimum": 0},
+        "subagent_runs": {"type": "integer", "minimum": 0},
+        "context_used_pct": {"type": ["number", "null"], "minimum": 0},
+        "context_window_size": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "project_id", "project_label", "model", "sessions", "input_tokens", "output_tokens", "cache_read_tokens", "cache_creation_tokens", "estimated_cost_usd"],
+        "properties": {
+          "date": {"type": ["string", "null"]},
+          "project_id": {"type": ["string", "null"]},
+          "project_label": {"type": ["string", "null"]},
+          "model": {"type": ["string", "null"]},
+          "sessions": {"type": "integer", "minimum": 0},
+          "input_tokens": {"type": "integer", "minimum": 0},
+          "output_tokens": {"type": "integer", "minimum": 0},
+          "cache_read_tokens": {"type": "integer", "minimum": 0},
+          "cache_creation_tokens": {"type": "integer", "minimum": 0},
+          "estimated_cost_usd": {"type": ["number", "null"], "minimum": 0}
+        }
+      }
+    },
+    "tool_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "vendor_reported": {
+      "type": ["object", "null"],
+      "required": ["cost_usd", "lines_added", "lines_removed", "duration_ms", "sessions", "source"],
+      "properties": {
+        "sessions": {"type": "integer", "minimum": 0},
+        "cost_usd": {"type": ["number", "null"], "minimum": 0},
+        "lines_added": {"type": ["integer", "null"], "minimum": 0},
+        "lines_removed": {"type": ["integer", "null"], "minimum": 0},
+        "duration_ms": {"type": ["integer", "null"], "minimum": 0},
+        "source": {"type": "string"}
+      }
+    },
+    "hook_tool_counts": {"type": ["object", "null"], "additionalProperties": {"type": "integer", "minimum": 0}},
+    "model_totals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "input": {"type": "integer", "minimum": 0},
+          "output": {"type": "integer", "minimum": 0},
+          "cache_read": {"type": "integer", "minimum": 0},
+          "cache_creation": {"type": "integer", "minimum": 0},
+          "estimated_cost_usd": {"type": ["number", "null"], "minimum": 0}
+        }
+      }
+    },
+    "unknown_record_types": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "parse_errors": {"type": "integer", "minimum": 0},
+    "anomalies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["session_id", "project_id", "kind", "value", "threshold"],
+        "properties": {
+          "session_id": {"type": "string"},
+          "project_id": {"type": ["string", "null"]},
+          "kind": {"type": "string", "enum": ["cost", "cache", "tool_errors"]},
+          "value": {"type": "number"},
+          "threshold": {"type": "number"}
+        }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "required": ["tokens", "cost", "vendor_reported"],
+      "properties": {
+        "tokens": {"type": "string"},
+        "cost": {"type": "string"},
+        "vendor_reported": {"type": "string"}
+      }
+    },
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "max_files": 5000,
+  "max_bytes_per_file": 268435456,
+  "max_line_bytes": 4194304,
+  "max_series_rows": 5000
+}
