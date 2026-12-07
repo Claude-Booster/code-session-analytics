@@ -136,6 +136,7 @@ How "current" is chosen: the session named by `--session`, else the session with
 - The script reads your Claude Code home folder (`~/.claude/projects`, read-only). That is the whole point. Besides the transcripts it reads only its own analytics folder (config, ledgers, index) and the bundled files in `data/` and `schemas/`.
 - Some metrics need data the transcripts do not hold (context percentage, active time, compactions). They are `null` unless an optional ledger supplies them.
 - OpenTelemetry, a VS Code extension, SQLite storage and a refresh daemon are not in this version.
+- The index is bounded: records older than 180 days or beyond the newest 50000 are pruned after each run (limits in `data/limits.json`), so totals cover that window only. See `references/privacy-and-limits.md`.
 - Anomaly flags are a simple comparison against your other sessions, a prompt to look, not a verdict.
 
 ## Composition with other skills

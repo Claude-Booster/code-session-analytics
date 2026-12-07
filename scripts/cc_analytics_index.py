@@ -389,6 +389,7 @@ def _run(args):
     sources = config["sources"]
     ledger_seen = {"statusline": False, "hooks": False}
     transcript_files = 0
+    files = []
     if sources["transcripts"]:
         files = _discover(claude_dir, limits, notes)
         transcript_files = len(files)
@@ -401,6 +402,12 @@ def _run(args):
             ledger_seen[kind] = True
             _ingest(index, path, "analytics/" + name, kind, limits, stats)
 
+    live = {cca_agg.file_key(p.relative_to(claude_dir).as_posix()) for p in files} if sources["transcripts"] else None
+    pruned_files, pruned_records = cca_agg.prune_index(
+        index, live, now, limits["retention_days"], limits["max_index_records"])
+    if pruned_records:
+        notes.append("%d old record(s) were pruned from the index (retention %d days, cap %d records)"
+                     % (pruned_records, limits["retention_days"], limits["max_index_records"]))
     partial = False
     if stats["unreadable"]:
         notes.append("%d file(s) could not be read and were skipped" % stats["unreadable"])
@@ -439,10 +446,11 @@ def _run(args):
     sessions = chosen["totals"]["sessions"]
     completeness = chosen["source_provenance"]["completeness"]
     _append_log(adir, "%s scope=%s files=%d read=%d restarted=%d new_records=%d sessions=%d "
-                      "notes=%d parse_errors=%d completeness=%s\n" % (
+                      "notes=%d parse_errors=%d completeness=%s "
+                      "pruned_files=%d pruned_records=%d\n" % (
                           now, scope, transcript_files, stats["files"], stats["restarted"],
                           stats["new_keys"], sessions, len(chosen["notes"]),
-                          chosen["parse_errors"], completeness))
+                          chosen["parse_errors"], completeness, pruned_files, pruned_records))
     _say({"ok": True, "scope": scope,
           "snapshot": SNAPSHOT_NAME if args.format in ("json", "both") else None,
           "dashboard": DASHBOARD_NAME if args.format in ("html", "both") else None,

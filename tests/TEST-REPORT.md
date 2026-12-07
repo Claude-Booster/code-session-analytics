@@ -12,6 +12,10 @@ python -B tests/make_examples.py      # regenerates the README graphics (not a t
 
 Always use `-B` so no bytecode folder is created; the tree-hygiene test fails if one exists.
 
+## Index growth change (branch feat/index-growth)
+
+`tests/test_index_growth.py` (15 tests) covers the limits, `cca_agg.prune_index`, pruning of a vanished transcript, the age and count caps, an old-format index still loading, and the index staying bounded over 30 synthetic runs. It was run on its own with `python -B -m unittest test_index_growth` (15 tests, OK). The counts and result below are from before this change and were not re-run for the whole suite; the maintainer will run the full suite before merge.
+
 ## Result
 
 `tests run: 408, failures: 0, errors: 0, skipped: 6` (about 16 seconds).

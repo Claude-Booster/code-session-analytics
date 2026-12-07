@@ -28,6 +28,8 @@ DEFAULT_LIMITS = {
     "max_bytes_per_file": 268435456,
     "max_line_bytes": 4194304,
     "max_series_rows": 5000,
+    "retention_days": 180,
+    "max_index_records": 50000,
 }
 
 _PRICE_FIELDS = ("input", "output", "cache_read", "cache_creation")
@@ -231,14 +233,57 @@ def _fresh_entry():
             "version": None}
 
 
+def prune_index(index, live_file_keys, now, max_days, max_records):
+    """Bound the index; returns (pruned file entries, pruned records).
+
+    - live_file_keys (a set of file_key values, or None to skip): state kept for
+      a transcript under projects/ that is no longer in the set is dropped, both
+      in files and meta_by_file. Ledger entries are never touched.
+    - Records older than max_days before now are dropped, then the oldest
+      records beyond max_records. A session left with no record is removed with
+      its vendor cost, status-line and tool error entries.
+    """
+    pruned_files = 0
+    if live_file_keys is not None:
+        for section in ("files", "meta_by_file"):
+            table = index.get(section, {})
+            for key in [k for k in table if k.startswith("projects/") and k not in live_file_keys]:
+                del table[key]
+                if section == "files":
+                    pruned_files += 1
+    store = index.get("records", {})
+    moment = parse_ts(now)
+    cutoff = _canon_ts(moment - timedelta(days=max_days)) if moment is not None else None
+    doomed = []
+    if cutoff is not None:
+        doomed = [(sid, key) for sid, bucket in store.items() for key, entry in bucket.items()
+                  if entry["ts"] is not None and entry["ts"] < cutoff]
+    total = sum(len(bucket) for bucket in store.values()) - len(doomed)
+    if total > max_records:
+        gone = set(doomed)
+        rest = sorted((entry["ts"] or "", sid, key) for sid, bucket in store.items()
+                      for key, entry in bucket.items() if (sid, key) not in gone)
+        doomed.extend((sid, key) for _, sid, key in rest[:total - max_records])
+    emptied = set()
+    for sid, key in doomed:
+        del store[sid][key]
+        if not store[sid]:
+            del store[sid]
+            emptied.add(sid)
+    for section in ("vendor_cost", "statusline_latest", "tool_error_ids"):
+        for sid in emptied:
+            index.get(section, {}).pop(sid, None)
+    return pruned_files, len(doomed)
+
+
 def merge_records(index, recs):
     """Merge normalized records into the index; returns the number of new keys.
 
     Dedup key is (session_id, key). The last usage wins, tool_use_ids and tools
     are unioned, and the raw cwd is replaced by project_id and project_label
     before anything is stored. Records for the synthetic model and records from
-    the status-line or hook ledgers are ignored. Nothing is ever removed, so the
-    history of transcripts deleted later stays in the index.
+    the status-line or hook ledgers are ignored. Nothing is removed here, so the
+    history of transcripts deleted later stays until prune_index ages it out.
     """
     store = index.setdefault("records", {})
     added = 0

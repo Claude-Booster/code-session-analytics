@@ -31,7 +31,13 @@ Source files are opened read-only. Writes go only to the analytics folder, throu
 
 ## Retention
 
-Claude Code removes old transcripts on its own schedule (30 days by default). The index never prunes, so history stays after the source is deleted until `--full` rebuilds from the files that still exist.
+Claude Code removes old transcripts on its own schedule (30 days by default). The index keeps history after a source transcript is deleted, but it is bounded so it cannot grow without limit. After every run it is pruned in three ways, using the limits in `data/limits.json`:
+
+- State kept for a transcript file that no longer exists (or fell outside the newest `max_files`) is dropped. Records already read from it stay.
+- Records older than `retention_days` (default 180) before the run time are dropped.
+- If more than `max_index_records` (default 50000) records remain, the oldest are dropped. A session left with no record is removed with its vendor cost, status-line and tool error entries.
+
+Records without a timestamp are not aged out, only counted against the cap. Totals in the snapshot cover only what the index still holds, so a snapshot can start later than the oldest transcript. When records were pruned the snapshot carries a note with the count; the run log line ends with `pruned_files=N pruned_records=N`. The index format is unchanged (version 1), so an existing index loads as before and is pruned on its next run. `--full` rebuilds from the files that exist and applies the same limits.
 
 ## Limits
 
@@ -39,10 +45,10 @@ Claude Code removes old transcripts on its own schedule (30 days by default). Th
 - Transcript parsing is best effort and tied to a format Claude Code may change.
 - One machine only; no team roll-up.
 - A `--claude-dir` under a cloud-synced folder with placeholder files can look empty, because link-like entries are refused.
-- Limits per run: at most 5000 transcript files (newest kept), 256 MiB read per file per run (the rest on the next run), 4 MiB per line, 5000 series rows.
+- Limits per run: at most 5000 transcript files (newest kept), 256 MiB read per file per run (the rest on the next run), 4 MiB per line, 5000 series rows. Index kept to 180 days and 50000 records.
 - Null in v1: active time, tool rejections, compactions.
 - Manual refresh only; no background process.
 
 ## Roadmap (not built)
 
-Editor extension, OpenTelemetry reader, SQLite backend, shipped installers for the ledgers, retention settings.
+Editor extension, OpenTelemetry reader, SQLite backend, shipped installers for the ledgers, retention settings in config.json (the retention limits live in data/limits.json for now).
