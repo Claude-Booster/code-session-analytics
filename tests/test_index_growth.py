@@ -100,6 +100,34 @@ class PruneUnitTests(unittest.TestCase):
             [cca_agg.file_key("projects/p1/a.jsonl"), "analytics/statusline.jsonl"]))
         self.assertEqual(sorted(index["meta_by_file"]), sorted(index["files"]))
 
+    def test_sidecars_of_sessions_without_records_dropped_when_transcripts_read(self):
+        index = self.make()
+        index["statusline_latest"]["ghost"] = {"context_used_pct": 1}
+        index["vendor_cost"]["ghost"] = {"total_cost_usd": 3.0}
+        cca_agg.prune_index(index, set(), STAMP, 100000, 1000)
+        self.assertNotIn("ghost", index["statusline_latest"])
+        self.assertNotIn("ghost", index["vendor_cost"])
+        self.assertIn("old", index["vendor_cost"])  # still has a record
+
+    def test_sidecars_kept_when_transcripts_are_off(self):
+        index = self.make()
+        index["statusline_latest"]["ghost"] = {"context_used_pct": 1}
+        cca_agg.prune_index(index, None, STAMP, 100000, 1000)
+        self.assertIn("ghost", index["statusline_latest"])
+
+    def test_fractional_timestamps_order_by_time(self):
+        index = cca_agg.new_index()
+        cca_agg.merge_records(index, [
+            {"session_id": "a", "key": "k1", "ts": "2026-12-01T00:00:00.500000Z", "model": MODEL, "input": 1},
+            {"session_id": "b", "key": "k2", "ts": "2026-12-01T00:00:00Z", "model": MODEL, "input": 1},
+        ])
+        cca_agg.prune_index(index, None, STAMP, 100000, 1)
+        self.assertEqual(sorted(index["records"]), ["a"])
+
+    def test_huge_retention_does_not_overflow(self):
+        index = self.make()
+        self.assertEqual(cca_agg.prune_index(index, None, STAMP, 10 ** 7, 1000), (0, 0))
+
     def test_none_live_keys_means_do_not_touch_file_state(self):
         index = cca_agg.new_index()
         cca_agg.record_file_state(index, "projects/p1/a.jsonl", 5, 5, 1)
@@ -132,6 +160,20 @@ class PruneCliTests(Base):
         self.go("all")
         self.go("all")
         self.assertIn("analytics/statusline.jsonl", self.index()["files"])
+
+    def test_full_rebuild_does_not_restore_status_line_of_pruned_session(self):
+        self.build({"-work-demo-api": {
+            "sOld.jsonl": [rec("sOld", 1, "2026-01-01T10:00:00.000Z")],
+            "sNew.jsonl": [rec("sNew", 1, "2026-12-04T10:00:00.000Z")]}})
+        with limited(retention_days=30):
+            self.go("all")
+            synth.put(self.adir / "statusline.jsonl", synth.make_transcript(
+                [synth.status_line("sOld", context_used_pct=10)]))
+            self.go("all")
+            self.assertIn("analytics/statusline.jsonl", self.index()["files"])
+            self.assertNotIn("sOld", self.index()["statusline_latest"])
+            self.go("all", "--full")
+        self.assertNotIn("sOld", self.index()["statusline_latest"])
 
     def test_transcripts_switched_off_prunes_nothing(self):
         self.build()

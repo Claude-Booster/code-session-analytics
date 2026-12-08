@@ -241,7 +241,10 @@ def prune_index(index, live_file_keys, now, max_days, max_records):
       in files and meta_by_file. Ledger entries are never touched.
     - Records older than max_days before now are dropped, then the oldest
       records beyond max_records. A session left with no record is removed with
-      its vendor cost, status-line and tool error entries.
+      its vendor cost, status-line and tool error entries. When transcripts are
+      read (live_file_keys is not None), those per-session entries are also
+      dropped for any session that has no record at all, so a full rebuild or a
+      re-read ledger cannot bring back entries for pruned sessions.
     """
     pruned_files = 0
     if live_file_keys is not None:
@@ -253,15 +256,18 @@ def prune_index(index, live_file_keys, now, max_days, max_records):
                     pruned_files += 1
     store = index.get("records", {})
     moment = parse_ts(now)
-    cutoff = _canon_ts(moment - timedelta(days=max_days)) if moment is not None else None
+    try:
+        cutoff = _ts_key(_canon_ts(moment - timedelta(days=max_days))) if moment is not None else None
+    except OverflowError:
+        cutoff = None
     doomed = []
     if cutoff is not None:
         doomed = [(sid, key) for sid, bucket in store.items() for key, entry in bucket.items()
-                  if entry["ts"] is not None and entry["ts"] < cutoff]
+                  if entry["ts"] is not None and _ts_key(entry["ts"]) < cutoff]
     total = sum(len(bucket) for bucket in store.values()) - len(doomed)
     if total > max_records:
         gone = set(doomed)
-        rest = sorted((entry["ts"] or "", sid, key) for sid, bucket in store.items()
+        rest = sorted((_ts_key(entry["ts"]), sid, key) for sid, bucket in store.items()
                       for key, entry in bucket.items() if (sid, key) not in gone)
         doomed.extend((sid, key) for _, sid, key in rest[:total - max_records])
     emptied = set()
@@ -271,8 +277,10 @@ def prune_index(index, live_file_keys, now, max_days, max_records):
             del store[sid]
             emptied.add(sid)
     for section in ("vendor_cost", "statusline_latest", "tool_error_ids"):
-        for sid in emptied:
-            index.get(section, {}).pop(sid, None)
+        table = index.get(section, {})
+        stale = [s for s in table if s not in store] if live_file_keys is not None else emptied
+        for sid in list(stale):
+            table.pop(sid, None)
     return pruned_files, len(doomed)
 
 

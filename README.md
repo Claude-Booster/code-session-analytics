@@ -157,7 +157,7 @@ Copy the folder `code-session-analytics` into your Claude Code skills directory 
 python -B tests/run_tests.py
 ```
 
-Run it with stdin closed or interactive; it needs no network and no model. Current result: 408 tests, 0 failures, 0 errors, 6 skipped. The skips are tests that create a symlink, which this Windows account is not permitted to do. Details and the per-file breakdown are in `tests/TEST-REPORT.md`. `python -B tests/test_security.py` runs only the security and tree-hygiene checks.
+Run it with stdin closed or interactive; it needs no network and no model. Current result: 428 tests, 0 failures, 0 errors, 6 skipped. The skips are tests that create a symlink, which this Windows account is not permitted to do. Details and the per-file breakdown are in `tests/TEST-REPORT.md`. `python -B tests/test_security.py` runs only the security and tree-hygiene checks.
 
 ## Security and compliance
 
