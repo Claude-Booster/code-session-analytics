@@ -136,6 +136,7 @@ How "current" is chosen: the session named by `--session`, else the session with
 - The script reads your Claude Code home folder (`~/.claude/projects`, read-only). That is the whole point. Besides the transcripts it reads only its own analytics folder (config, ledgers, index) and the bundled files in `data/` and `schemas/`.
 - Some metrics need data the transcripts do not hold (context percentage, active time, compactions). They are `null` unless an optional ledger supplies them.
 - OpenTelemetry, a VS Code extension, SQLite storage and a refresh daemon are not in this version.
+- The index is bounded: records older than 180 days or beyond the newest 50000 are pruned after each run (limits in `data/limits.json`), so totals cover that window only. See `references/privacy-and-limits.md`.
 - Anomaly flags are a simple comparison against your other sessions, a prompt to look, not a verdict.
 
 ## Composition with other skills
@@ -156,7 +157,7 @@ Copy the folder `code-session-analytics` into your Claude Code skills directory 
 python -B tests/run_tests.py
 ```
 
-Run it with stdin closed or interactive; it needs no network and no model. Current result: 408 tests, 0 failures, 0 errors, 6 skipped. The skips are tests that create a symlink, which this Windows account is not permitted to do. Details and the per-file breakdown are in `tests/TEST-REPORT.md`. `python -B tests/test_security.py` runs only the security and tree-hygiene checks.
+Run it with stdin closed or interactive; it needs no network and no model. Current result: 428 tests, 0 failures, 0 errors, 6 skipped. The skips are tests that create a symlink, which this Windows account is not permitted to do. Details and the per-file breakdown are in `tests/TEST-REPORT.md`. `python -B tests/test_security.py` runs only the security and tree-hygiene checks.
 
 ## Security and compliance
 

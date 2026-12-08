@@ -1,6 +1,6 @@
 # Test report - code-session-analytics
 
-Date of run: 2026-12-05. Python 3.14 on Windows 11, standard library `unittest`, stdin closed, no network, no model calls.
+Date of run: 2026-12-08. Python 3.14 (and 3.10 as a second check) on Windows 11, standard library `unittest`, stdin closed, no network, no model calls.
 
 ## How to run
 
@@ -14,7 +14,11 @@ Always use `-B` so no bytecode folder is created; the tree-hygiene test fails if
 
 ## Result
 
-`tests run: 408, failures: 0, errors: 0, skipped: 6` (about 16 seconds).
+`tests run: 428, failures: 0, errors: 0, skipped: 6` on Python 3.14 (about 50 seconds). On Python 3.10 the same 428 tests ran with no failures and no skips.
+
+## SkillSpector scan
+
+A self-run scan with NVIDIA SkillSpector 2.13.9 (static plus LLM, 4 of 4 LLM calls succeeded, analysis complete) on a copy of this folder at commit 21331fc reported 0 issues, risk score 0 (SAFE). This is the author's own run of the scanner, not an NVIDIA certification, and a clean scan does not guarantee safety.
 
 ## Counts per file
 
@@ -23,11 +27,12 @@ Always use `-B` so no bytecode folder is created; the tree-hygiene test fails if
 | test_agg.py | 98 | list-price lookup, merging, totals, scope and date filters, daily buckets, rollups, ledgers, anomalies, privacy, snapshot contract |
 | test_cli.py | 79 | the real command on synthetic trees: golden totals, incremental runs, ledgers, empty state and flags, config, index, safety, canary strings, no-network, eval cases |
 | test_html.py | 36 | dashboard: no script, CSP, escaping, landmarks and table headers, empty and error states, example snapshots |
+| test_index_growth.py | 20 | index bounds: limits, `cca_agg.prune_index`, vanished transcripts, age and count caps, per-session entries of pruned sessions, old-format index loading, size bounded over 30 synthetic runs |
 | test_io.py | 49 | Claude dir resolution, link detection, analytics folder, atomic write, bounded JSONL reading |
 | test_parse.py | 99 | transcript adapter, dedup, sidechain/subagent files, unknown records, token sanity, tool errors, vendor cost, timestamps, project-folder normalising, ledgers, discovery |
 | test_schema.py | 23 | bundled snapshot schema validator |
 | test_security.py | 24 | AST allowlist over every script, SKILL.md frontmatter rules, tree hygiene |
-| Total | 408 | |
+| Total | 428 | |
 
 ## Categories
 
@@ -48,6 +53,6 @@ The suite is organised by file and class, not by a category tag, so the table be
 ## Notes and caveats
 
 - All fixtures are synthetic and built in memory; no real transcript is read. Hostile strings and canary values are generated at test time.
-- A run while SKILL.md did not yet exist skipped 4 extra SKILL.md tests; with SKILL.md present they run (included in the 408 above).
+- A run while SKILL.md did not yet exist skipped 4 extra SKILL.md tests; with SKILL.md present they run (included in the 428 above).
 - During report writing one full run hit a full disk on this machine and showed spurious errors; after space was freed the suite passed cleanly. Another run failed only the bytecode-folder hygiene check because an earlier command had created `tests/__pycache__`; the folder was removed and the suite passed.
 - Not covered: real Claude Code transcript variants beyond the synthetic shapes (the format is undocumented), and the optional SkillSpector scan, which is run separately by the author and not part of this suite.

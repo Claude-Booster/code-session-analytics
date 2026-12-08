@@ -121,7 +121,7 @@ Rules for answers:
 
 - A null means unavailable, not zero. Say "not available" and why (for example no status-line ledger, so no context percentage).
 - Always call cost "estimated" and never present it as a bill. If `vendor_reported` exists, show it next to the estimate and name both.
-- `source_provenance` shows which sources were read. If its `completeness` field is partial, say so and quote the notes (unknown model price, file limit, unreadable file).
+- `source_provenance` shows which sources were read. If its `completeness` field is partial, say so and quote the notes (unknown model price, file limit, unreadable file). A note that old records were pruned means totals cover only the retained window (180 days, 50000 records by default).
 - `unknown_record_types` and `parse_errors` are counts only. A high number means the transcript format may have changed.
 - `anomalies` items have `kind` cost, cache or tool_errors with the value and the threshold. Describe them as "worth a look", not as faults.
 - Project names appear as an id and a short label, never as a path.
