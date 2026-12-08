@@ -37,7 +37,7 @@ Claude Code removes old transcripts on its own schedule (30 days by default). Th
 - Records older than `retention_days` (default 180) before the run time are dropped.
 - If more than `max_index_records` (default 50000) records remain, the oldest are dropped. A session left with no record is removed with its vendor cost, status-line and tool error entries; while transcripts are read, those entries are dropped for any session that has no record, so a `--full` rebuild or a re-read status-line ledger does not bring them back.
 
-Records without a timestamp are not aged out, only counted against the cap. Totals in the snapshot cover only what the index still holds, so a snapshot can start later than the oldest transcript. When records were pruned the snapshot carries a note with the count; the run log line ends with `pruned_files=N pruned_records=N`. The index format is unchanged (version 1), so an existing index loads as before and is pruned on its next run. `--full` rebuilds from the files that exist and applies the same limits.
+Records without a timestamp are not aged out, but they count against the cap and are the first dropped when it is exceeded. Totals in the snapshot cover only what the index still holds, so a snapshot can start later than the oldest transcript. When records were pruned the snapshot carries a note with the count; the run log line ends with `pruned_files=N pruned_records=N`. The index format is unchanged (version 1), so an existing index loads as before and is pruned on its next run. `--full` rebuilds from the files that exist and applies the same limits.
 
 ## Limits
 

@@ -16,6 +16,10 @@ Always use `-B` so no bytecode folder is created; the tree-hygiene test fails if
 
 `tests run: 428, failures: 0, errors: 0, skipped: 6` on Python 3.14 (about 50 seconds). On Python 3.10 the same 428 tests ran with no failures and no skips.
 
+## SkillSpector scan
+
+A self-run scan with NVIDIA SkillSpector 2.13.9 (static plus LLM, 4 of 4 LLM calls succeeded, analysis complete) on a copy of this folder at commit 21331fc reported 0 issues, risk score 0 (SAFE). This is the author's own run of the scanner, not an NVIDIA certification, and a clean scan does not guarantee safety.
+
 ## Counts per file
 
 | File | Tests | Covers |
