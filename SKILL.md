@@ -2,7 +2,7 @@
 name: code-session-analytics
 description: Reports Claude Code token usage, estimated cost, cache hit ratio, model mix, tool and subagent activity and session history from local transcripts, as a JSON snapshot and a script-free HTML dashboard, for the current session, one project or all sessions. Use when a developer asks what Claude Code sessions are costing, how much context or cache is being used, or which sessions or projects look unusual. Reads local Claude Code files read-only and writes only its own analytics folder; stores no prompts, responses or file contents, makes no network calls and never changes Claude Code sessions.
 license: MIT
-allowed-tools: Read, Bash(python -B */code-session-analytics/scripts/cc_analytics_index.py:*)
+allowed-tools: Read, Bash(python -B "*/code-session-analytics/scripts/cc_analytics_index.py" *)
 compatibility: Needs Python 3.10 or newer (standard library only) and a local Claude Code folder with session transcripts. Works offline on Windows, macOS and Linux.
 metadata:
   owner: "ACME"
@@ -60,7 +60,8 @@ Write the command with the absolute path of this skill folder in front of
 `scripts/cc_analytics_index.py`, and pass the user's working directory as
 WORKDIR. Write the script path with forward slashes, even on Windows (the
 allowed-tools pattern matches forward slashes). Put both the script path and
-WORKDIR in double quotes, because folders may contain spaces. Use `python`.
+WORKDIR in double quotes, because folders may contain spaces (the allowed-tools
+pattern also expects the quoted script path). Use `python`.
 
 ```
 python -B scripts/cc_analytics_index.py --scope project --project WORKDIR
