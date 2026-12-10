@@ -304,8 +304,18 @@ class SkillMdTests(unittest.TestCase):
             self.assertNotIn(phrase, desc)
 
     def test_allowed_tools_exact(self):
-        want = "Read, Bash(python -B */code-session-analytics/scripts/cc_analytics_index.py:*)"
+        want = 'Read, Bash(python -B "*/code-session-analytics/scripts/cc_analytics_index.py" *)'
         self.assertEqual(self.field(self.front(self.load()), "allowed-tools"), want)
+
+    def test_allowed_tools_has_no_colon_star_form(self):
+        # Claude Code refuses a Bash pattern that starts with a wildcard and ends in
+        # the legacy ":*" suffix, and it matches the raw command text, quotes included.
+        # The skill writes the script path in double quotes, so the pattern quotes it
+        # too and uses the space-star form.
+        value = self.field(self.front(self.load()), "allowed-tools")
+        self.assertNotIn(":*)", value)
+        self.assertIsNone(re.search(r"Bash\([^)]*\*[^)]*:\*\)", value))
+        self.assertIn('/cc_analytics_index.py" *)', value)
 
     def test_skill_md_is_ascii(self):
         self.load().encode("ascii")
