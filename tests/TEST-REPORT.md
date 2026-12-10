@@ -18,7 +18,21 @@ Always use `-B` so no bytecode folder is created; the tree-hygiene test fails if
 
 ## SkillSpector scan
 
-A self-run scan with NVIDIA SkillSpector 2.13.9 (static plus LLM, 4 of 4 LLM calls succeeded, analysis complete) on a copy of this folder at commit 21331fc reported 0 issues, risk score 0 (SAFE). This is the author's own run of the scanner, not an NVIDIA certification, and a clean scan does not guarantee safety.
+A self-run scan with NVIDIA SkillSpector 2.13.9 (static plus LLM, 4 of 4 LLM calls succeeded, analysis complete) on the release copy (git archive) of commit 27169bf, which changed the allowed-tools pattern, reported 0 issues, risk score 0 (SAFE), 39 of 39 components scanned. This is the author's own run of the scanner, not an NVIDIA certification, and a clean scan does not guarantee safety.
+
+## Allowed-tools pattern check (real session)
+
+Checked on 2026-12-09 with Claude Code 2.1.293 in headless mode (`claude -p`, project settings only, default permission mode, the pattern passed as the only allowed tool), using `--help` so nothing was collected. Claude Code compares the command text with its quotes.
+
+| Pattern | Command | Result |
+|---|---|---|
+| `python -B "*/code-session-analytics/scripts/cc_analytics_index.py" *` | quoted script path, `--help` | ran |
+| same | quoted script path, `--scope project --project "<folder with a space>" --help` | ran |
+| same | another bundled script, quoted | refused |
+| same | the script `&&` another script | refused |
+| same | unquoted script path | refused |
+| `python -B */code-session-analytics/scripts/cc_analytics_index.py *` (unquoted) | quoted script path | refused |
+| `python -B "*/code-session-analytics/scripts/cc_analytics_index.py":*` (colon form) | quoted script path | refused |
 
 ## Counts per file
 
