@@ -108,7 +108,10 @@ def parse_ts(text):
 
 
 def _canon_ts(moment):
-    text = moment.strftime("%Y-%m-%dT%H:%M:%S")
+    # Format by hand: strftime("%Y") is not zero-padded on Linux for years < 1000,
+    # which would break the text ordering that _ts_key and prune_index rely on.
+    text = "%04d-%02d-%02dT%02d:%02d:%02d" % (
+        moment.year, moment.month, moment.day, moment.hour, moment.minute, moment.second)
     if moment.microsecond:
         text += ".%06d" % moment.microsecond
     return text + "Z"
@@ -123,7 +126,7 @@ def _ts_key(ts):
 
 def _date_of(ts):
     moment = parse_ts(ts)
-    return moment.strftime("%Y-%m-%d") if moment else None
+    return "%04d-%02d-%02d" % (moment.year, moment.month, moment.day) if moment else None
 
 
 def _check_date(value, name):
