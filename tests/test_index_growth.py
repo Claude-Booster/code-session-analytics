@@ -84,6 +84,18 @@ class PruneUnitTests(unittest.TestCase):
         self.assertEqual(sorted(index["records"]), ["new"])
         self.assertEqual(sorted(index["records"]["new"]), ["k3", "k4"])
 
+    def test_huge_retention_keeps_records_on_every_platform(self):
+        # A cutoff before year 1000 must still compare correctly: glibc strftime
+        # does not zero-pad %Y, which used to make "800-..." sort after "2026-...".
+        for days in (500000, 10 ** 12, 9 * 10 ** 18, 10 ** 30):
+            index = self.make()
+            self.assertEqual(cca_agg.prune_index(index, None, STAMP, days, 1000), (0, 0), days)
+            self.assertEqual(sorted(index["records"]), ["mid", "new", "old"])
+
+    def test_canonical_timestamps_pad_early_years(self):
+        self.assertEqual(cca_agg._canon_ts(datetime.datetime(5, 1, 2, 3, 4, 5)), "0005-01-02T03:04:05Z")
+        self.assertEqual(cca_agg._date_of("0099-02-03T00:00:00Z"), "0099-02-03")
+
     def test_second_prune_is_a_no_op(self):
         index = self.make()
         cca_agg.prune_index(index, None, STAMP, 30, 2)
