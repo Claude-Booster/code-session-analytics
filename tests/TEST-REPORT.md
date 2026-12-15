@@ -14,7 +14,7 @@ Always use `-B` so no bytecode folder is created; the tree-hygiene test fails if
 
 ## Result
 
-`tests run: 429, failures: 0, errors: 0, skipped: 6` on Python 3.14 (about 25 seconds). On Python 3.10 the same 429 tests ran with no failures and no skips.
+`tests run: 431, failures: 0, errors: 0, skipped: 6` on Python 3.14 (about 25 seconds). On Python 3.10 the same 431 tests ran with no failures and no skips.
 
 ## SkillSpector scan
 
@@ -46,7 +46,7 @@ Checked on 2026-12-09 with Claude Code 2.1.293 in headless mode (`claude -p`, pr
 | test_parse.py | 99 | transcript adapter, dedup, sidechain/subagent files, unknown records, token sanity, tool errors, vendor cost, timestamps, project-folder normalising, ledgers, discovery |
 | test_schema.py | 23 | bundled snapshot schema validator |
 | test_security.py | 25 | AST allowlist over every script, SKILL.md frontmatter rules, tree hygiene |
-| Total | 429 | |
+| Total | 431 | |
 
 ## Categories
 
@@ -67,6 +67,6 @@ The suite is organised by file and class, not by a category tag, so the table be
 ## Notes and caveats
 
 - All fixtures are synthetic and built in memory; no real transcript is read. Hostile strings and canary values are generated at test time.
-- A run while SKILL.md did not yet exist skipped 4 extra SKILL.md tests; with SKILL.md present they run (included in the 429 above).
+- A run while SKILL.md did not yet exist skipped 4 extra SKILL.md tests; with SKILL.md present they run (included in the 431 above).
 - During report writing one full run hit a full disk on this machine and showed spurious errors; after space was freed the suite passed cleanly. Another run failed only the bytecode-folder hygiene check because an earlier command had created `tests/__pycache__`; the folder was removed and the suite passed.
 - Not covered: real Claude Code transcript variants beyond the synthetic shapes (the format is undocumented), and the optional SkillSpector scan, which is run separately by the author and not part of this suite.
